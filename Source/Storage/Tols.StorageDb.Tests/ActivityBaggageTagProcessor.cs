@@ -1,0 +1,14 @@
+﻿using OpenTelemetry;
+using System.Diagnostics;
+
+namespace Tols.StorageDb.Tests;
+
+public class ActivityBaggageTagProcessor : BaseProcessor<Activity>
+{
+    public override void OnStart(Activity activity)
+    {
+        var identityId = activity.GetBaggageItem("identity.id");
+        if (identityId is not null)
+            activity.SetTag("identity.id", identityId);
+    }
+}

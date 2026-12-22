@@ -1,0 +1,45 @@
+services:
+  tester1:
+    build:
+      context: ../..
+      dockerfile: Tols.Storage.Tester/Dockerfile
+    user: "0:0"
+    environment:
+      Threads: 30
+      Iterations: 1000
+      #OpenTelemetryEndpoint: http://localhost:4317
+      StoragePath: /test-data
+      ExactPath: true
+    volumes:
+      - test-data:/test-data
+
+  tester2:
+    build:
+      context: ../..
+      dockerfile: Tols.Storage.Tester/Dockerfile
+    user: "0:0"
+    environment:
+      Threads: 30
+      Iterations: 1000
+      #OpenTelemetryEndpoint: http://localhost:4317
+      StoragePath: /test-data
+      ExactPath: true
+    volumes:
+      - test-data:/test-data
+
+  tester3:
+    build:
+      context: ../..
+      dockerfile: Tols.Storage.Tester/Dockerfile
+    user: "0:0"
+    environment:
+      Threads: 30
+      Iterations: 1000
+      #OpenTelemetryEndpoint: http://localhost:4317
+      StoragePath: /test-data
+      ExactPath: true
+    volumes:
+      - test-data:/test-data
+
+volumes:
+  test-data:

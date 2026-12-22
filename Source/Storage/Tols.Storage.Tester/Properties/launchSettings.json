@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Tols.Storage.Tester": {
+      "commandName": "Project",
+      "commandLineArgs": "--path %TEMP%\\FileSystemTests",
+      "environmentVariables": {
+        "OpenTelemetryEndpoint": "http://localhost:4317",
+        "Iterations": "17"
+      }
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

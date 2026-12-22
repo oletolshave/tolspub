@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Source/">
+    <Project Path="Tols.Storage.Azure/Tols.Storage.Azure.csproj" />
+    <Project Path="Tols.Storage.FileSystem/Tols.Storage.FileSystem.csproj" />
+    <Project Path="Tols.Storage.S3/Tols.Storage.S3.csproj" />
+    <Project Path="Tols.Storage/Tols.Storage.csproj" />
+    <Project Path="Tols.StorageDb/Tols.StorageDb.csproj" />
+  </Folder>
+  <Folder Name="/Testing/">
+    <Project Path="Tols.Storage.SharedTesting/Tols.Storage.SharedTesting.csproj" />
+    <Project Path="Tols.Storage.Tester/Tols.Storage.Tester.csproj" />
+    <Project Path="Tols.Storage.Tests/Tols.Storage.Tests.csproj" />
+    <Project Path="Tols.StorageDb.Tests/Tols.StorageDb.Tests.csproj" />
+  </Folder>
+</Solution>

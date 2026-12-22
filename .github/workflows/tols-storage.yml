@@ -1,0 +1,58 @@
+name: Tols.Storage
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Source/Storage/**'
+      - '.github/workflows/tols-storage.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Source/Storage/**'
+      - '.github/workflows/tols-storage.yml'
+
+defaults:
+  run:
+    working-directory: Source/Storage
+
+env:
+  BUILD_TYPE: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'main-build' || 'non-main-or-pr' }}
+  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}   
+
+jobs:
+  build-test-publish:
+    name: Build, test & publish
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write   # needed to push to GitHub Packages
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: >
+          dotnet build
+          --no-restore
+          -c Release
+
+      - name: Test
+        run: dotnet test --no-build -c Release --filter Type=Unittest
+
+      - name: Publish to GitHub Packages
+        if: ${{ env.BUILD_TYPE == 'main-build' }}
+        run: >
+          dotnet nuget push ./**/bin/Release/*.nupkg
+          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          --api-key ${{ secrets.GITHUB_TOKEN }}
+          --skip-duplicate
