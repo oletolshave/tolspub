@@ -54,5 +54,8 @@ jobs:
         run: >
           dotnet nuget push ./**/bin/Release/*.nupkg
           --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-          --api-key ${{ secrets.GITHUB_TOKEN }}
-          --skip-duplicate
+          --api-key $API_KEY
+          --skip-duplicate --no-symbols
+        env:
+          API_KEY: ${{ secrets.GITHUB_TOKEN }}
+
