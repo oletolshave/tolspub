@@ -14,9 +14,9 @@ on:
       - '.github/workflows/tols-storage.yml'
   workflow_dispatch:
 
-defaults:
-  run:
-    working-directory: Source/Storage
+# defaults:
+#   run:
+#     working-directory: Source/Storage
 
 env:
   BUILD_TYPE: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'main-build' || 'non-main-or-pr' }}
@@ -24,7 +24,7 @@ env:
 
 jobs:
   build:
-    name: Build, test & publish
+    name: Build and test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,21 +38,24 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore
+        run: cd Source/Storage && dotnet restore
 
       - name: Build
-        run: >
-          dotnet build
-          --no-restore
-          -c Release
+        run: |
+          cd Source/Storage 
+          dotnet build \
+            --no-restore \
+            -c Release
 
       - name: Collect NUPKG files
         run: |
           mkdir nupkgs
-          find . -name \*.nupkg -exec cp {} nupkgs \;
+          find Source/Storage -name \*.nupkg -exec cp {} nupkgs \;
 
       - name: Test
-        run: dotnet test --no-build -c Release --filter Type=Unittest
+        run: |
+          cd Source/Storage
+          dotnet test --no-build -c Release --filter Type=Unittest
 
       - uses: actions/upload-artifact@v7
         with:  
@@ -76,7 +79,7 @@ jobs:
     - name: Publish to GitHub Packages
       if: ${{ env.BUILD_TYPE == 'main-build' }}
       run: >
-        dotnet nuget push ./**/bin/Release/*.nupkg
+        dotnet nuget push nupkgs/*.nupkg
         --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
         --api-key $API_KEY
         --skip-duplicate --no-symbols
