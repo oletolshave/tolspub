@@ -22,7 +22,7 @@ on:
 env:
   BUILD_TYPE: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'main-build' || 'non-main-or-pr' }}
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}   
-  RELEASE: ${{ (github.env.BUILD_TYPE == 'main-build' && inputs.release-nuget) && 'release' || '' }}
+  RELEASE: ${{ ((github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && inputs.release-nuget) && 'release' || '' }}
 
 jobs:
   build:
