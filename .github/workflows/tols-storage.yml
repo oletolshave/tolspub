@@ -12,6 +12,7 @@ on:
     paths:
       - 'Source/Storage/**'
       - '.github/workflows/tols-storage.yml'
+  workflow_dispatch:
 
 defaults:
   run:
@@ -22,11 +23,10 @@ env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}   
 
 jobs:
-  build-test-publish:
+  build-test:
     name: Build, test & publish
     runs-on: ubuntu-latest
     permissions:
-      packages: write   # needed to push to GitHub Packages
       contents: read
 
     steps:
@@ -46,16 +46,38 @@ jobs:
           --no-restore
           -c Release
 
+      - name: Collect NUPKG files
+        run: |
+          mkdir nupkgs
+          find src -name \*.nupkg -exec cp {} nupkgs \;
+
       - name: Test
         run: dotnet test --no-build -c Release --filter Type=Unittest
 
-      - name: Publish to GitHub Packages
-        if: ${{ env.BUILD_TYPE == 'main-build' }}
-        run: >
-          dotnet nuget push ./**/bin/Release/*.nupkg
-          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-          --api-key $API_KEY
-          --skip-duplicate --no-symbols
-        env:
-          API_KEY: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v7
+        with:  
+          name: Packages
+          path: nupkgs/*.nupkg
+          if-no-files-found: error    
 
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write   # needed to push to GitHub Packages
+      contents: read
+
+    steps:
+    - name: Download packages
+      uses: actions/download-artifact@v8
+      with:
+        name: Packages
+
+    - name: Publish to GitHub Packages
+      if: ${{ env.BUILD_TYPE == 'main-build' }}
+      run: >
+        dotnet nuget push ./**/bin/Release/*.nupkg
+        --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+        --api-key $API_KEY
+        --skip-duplicate --no-symbols
+      env:
+        API_KEY: ${{ secrets.GITHUB_TOKEN }}        
