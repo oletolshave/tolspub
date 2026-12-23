@@ -67,7 +67,7 @@ jobs:
 
   publish:
     runs-on: ubuntu-latest
-    needs: [build]    
+    needs: [build]
     permissions:
       packages: write   # needed to push to GitHub Packages
       contents: read
@@ -78,11 +78,6 @@ jobs:
       with:
         name: Packages
         path: nupkgs
-
-    - name: Debug
-      run: |
-        ls -la
-        ls -la nupkgs
 
     - name: Publish to GitHub Packages
       if: ${{ env.BUILD_TYPE == 'main-build' }}
@@ -98,3 +93,36 @@ jobs:
       if: ${{ env.RELEASE == 'release' }}
       run: |
         echo "Releasing to nuget.org"
+
+  publish-nuget:
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: ${{ inputs.release-nuget }}
+    permissions:
+      packages: write   # needed to push to GitHub Packages
+      contents: read
+      id-token: write  # enable GitHub OIDC token issuance for this job
+
+    steps:
+    - name: Download packages
+      uses: actions/download-artifact@v8
+      with:
+        name: Packages
+        path: nupkgs      
+
+      # Get a short-lived NuGet API key
+    - name: NuGet login (OIDC → temp API key)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_PROFILE_NAME }}
+
+      # Push the package
+    - name: NuGet push
+      if: ${{ env.RELEASE == 'release' }}
+      run: |
+        echo "About to release."
+      # dotnet nuget push nupkgs/*.nupkg \
+      #   --api-key ${{steps.login.outputs.NUGET_API_KEY}} \
+      #   --skip-duplicate --no-symbols \
+      #   --source https://api.nuget.org/v3/index.json        
