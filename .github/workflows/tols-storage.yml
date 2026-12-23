@@ -13,14 +13,16 @@ on:
       - 'Source/Storage/**'
       - '.github/workflows/tols-storage.yml'
   workflow_dispatch:
-
-# defaults:
-#   run:
-#     working-directory: Source/Storage
+    inputs:
+      release-nuget:
+        type: boolean
+        description: Release to nuget.org?
+        default: false
 
 env:
   BUILD_TYPE: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'main-build' || 'non-main-or-pr' }}
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}   
+  RELEASE: ${{ (github.env.BUILD_TYPE == 'main-build' && inputs.release-nuget) && 'release' || '' }}
 
 jobs:
   build:
@@ -90,4 +92,9 @@ jobs:
         --api-key $API_KEY
         --skip-duplicate --no-symbols
       env:
-        API_KEY: ${{ secrets.GITHUB_TOKEN }}        
+        API_KEY: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Release to Nuget.org
+      if: ${{ env.RELEASE == 'release' }}
+      run: |
+        echo "Releasing to nuget.org"
